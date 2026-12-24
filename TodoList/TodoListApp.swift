@@ -12,7 +12,7 @@ import SwiftData
 struct TodoListApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            TodoItemDB.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -25,7 +25,26 @@ struct TodoListApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            
+            
+            
+            let repository = TodoListRepositoryImpl(context: ModelContext(sharedModelContainer))
+            let addTodoItemUseCase = AddTodoItemUseCaseImpl(repository: repository)
+            let deleteTodoItemUsecase = DeleteTodoItemUsecaseImpl(repository: repository)
+            let fetchTodoItemListUseCase = FetchTodoItemListUseCaseImpl(repository: repository)
+            let toggleTodoItemUsecase = ToggleTodoItemUsecaseImpl(repository: repository)
+            
+            let viewModel = TodoListViewModel(fetchTodoItemListUseCase: fetchTodoItemListUseCase,
+                                              addTodoItemUseCase: addTodoItemUseCase,
+                                              deleteTodoItemUsecase: deleteTodoItemUsecase,
+                                              toggleTodoItemUseCase: toggleTodoItemUsecase)
+            
+            TodoListView(todoListViewModel: viewModel)
+            
+            
+            
+            
+//            ContentView()
         }
         .modelContainer(sharedModelContainer)
     }
